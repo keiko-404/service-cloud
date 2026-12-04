@@ -1,0 +1,39 @@
+{
+  "ambiente": "Procesos locales FastAPI, worker y PostgreSQL; HTTP loopback. Sin Ingress ni clúster.",
+  "fecha_utc": "2026-12-04T15:10:05.234292+00:00",
+  "postgres": "16.2",
+  "alta": [
+    201,
+    {
+      "expediente": "63a079b7-872b-470c-b260-41a8b787807c"
+    }
+  ],
+  "consulta": {
+    "expediente": "63a079b7-872b-470c-b260-41a8b787807c",
+    "estado": "RECIBIDO",
+    "creado": "2026-12-04T10:10:05.730426-05:00"
+  },
+  "reenvio": [
+    200,
+    {
+      "expediente": "63a079b7-872b-470c-b260-41a8b787807c"
+    }
+  ],
+  "conflicto": 409,
+  "reinicio": {
+    "expediente": "63a079b7-872b-470c-b260-41a8b787807c",
+    "estado": "RECIBIDO",
+    "creado": "2026-12-04T10:10:05.730426-05:00"
+  },
+  "fallo": [
+    "DLQ",
+    3
+  ],
+  "carga": {
+    "clientes": 50,
+    "consultas": 500,
+    "segundos": 1.056,
+    "p95_ms": 119.22,
+    "errores": 0
+  }
+}

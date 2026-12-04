@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: avisos, namespace: monitoring}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: avisos}}
+  template:
+    metadata: {labels: {app: avisos}}
+    spec:
+      containers:
+        - name: receptor
+          image: docker.io/library/sgd-worker:azure-v1
+          imagePullPolicy: Never
+          command: [python, /receptor/avisos.py]
+          volumeMounts: [{name: codigo, mountPath: /receptor}]
+      volumes: [{name: codigo, configMap: {name: codigo-avisos}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: avisos, namespace: monitoring}
+spec:
+  selector: {app: avisos}
+  ports: [{port: 8080, targetPort: 8080}]

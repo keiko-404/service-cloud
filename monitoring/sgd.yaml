@@ -1,0 +1,77 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: sgd-api
+  namespace: sgd-apf3
+  labels:
+    release: obs
+spec:
+  selector:
+    matchLabels:
+      app: api
+  endpoints:
+  - port: http
+    path: /metrics
+    interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: sgd-alertas
+  namespace: sgd-apf3
+  labels:
+    release: obs
+spec:
+  groups:
+  - name: sgd
+    rules:
+    - alert: SGDApiSinDestinos
+      expr: (sum(up{namespace="sgd-apf3",service="api"}) or vector(0)) < 1
+      for: 1m
+      labels:
+        severity: warning
+      annotations:
+        summary: La API del SGD carece de destinos disponibles
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sgd-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: '1'
+data:
+  sgd.json: "{\"title\": \"SGD | Operaci\xF3n de mesa de partes\", \"uid\": \"sgd-apf3\"\
+    , \"schemaVersion\": 38, \"version\": 1, \"time\": {\"from\": \"now-30m\", \"\
+    to\": \"now\"}, \"refresh\": \"10s\", \"panels\": [{\"id\": 1, \"type\": \"timeseries\"\
+    , \"title\": \"CPU de contenedores\", \"datasource\": {\"type\": \"prometheus\"\
+    , \"uid\": \"prometheus\"}, \"targets\": [{\"refId\": \"A\", \"expr\": \"sum by\
+    \ (pod)(rate(container_cpu_usage_seconds_total{namespace=\\\"sgd-apf3\\\",container!=\\\
+    \"\\\",container!=\\\"POD\\\"}[2m]))\"}], \"gridPos\": {\"x\": 0, \"y\": 0, \"\
+    w\": 12, \"h\": 8}, \"fieldConfig\": {\"defaults\": {\"unit\": \"cores\"}, \"\
+    overrides\": []}}, {\"id\": 2, \"type\": \"timeseries\", \"title\": \"Memoria\
+    \ de trabajo\", \"datasource\": {\"type\": \"prometheus\", \"uid\": \"prometheus\"\
+    }, \"targets\": [{\"refId\": \"A\", \"expr\": \"sum by (pod)(container_memory_working_set_bytes{namespace=\\\
+    \"sgd-apf3\\\",container!=\\\"\\\",container!=\\\"POD\\\"})\"}], \"gridPos\":\
+    \ {\"x\": 12, \"y\": 0, \"w\": 12, \"h\": 8}, \"fieldConfig\": {\"defaults\":\
+    \ {\"unit\": \"bytes\"}, \"overrides\": []}}, {\"id\": 3, \"type\": \"timeseries\"\
+    , \"title\": \"Red recibida\", \"datasource\": {\"type\": \"prometheus\", \"uid\"\
+    : \"prometheus\"}, \"targets\": [{\"refId\": \"A\", \"expr\": \"sum by (pod)(rate(container_network_receive_bytes_total{namespace=\\\
+    \"sgd-apf3\\\",interface!=\\\"lo\\\"}[2m]))\"}], \"gridPos\": {\"x\": 0, \"y\"\
+    : 8, \"w\": 12, \"h\": 8}, \"fieldConfig\": {\"defaults\": {\"unit\": \"Bps\"\
+    }, \"overrides\": []}}, {\"id\": 4, \"type\": \"timeseries\", \"title\": \"p95\
+    \ de consultas GET\", \"datasource\": {\"type\": \"prometheus\", \"uid\": \"prometheus\"\
+    }, \"targets\": [{\"refId\": \"A\", \"expr\": \"histogram_quantile(0.95,sum by\
+    \ (le)(rate(sgd_http_seconds_bucket{operacion=\\\"GET\\\"}[2m])))\"}], \"gridPos\"\
+    : {\"x\": 12, \"y\": 8, \"w\": 12, \"h\": 8}, \"fieldConfig\": {\"defaults\":\
+    \ {\"unit\": \"s\"}, \"overrides\": []}}, {\"id\": 5, \"type\": \"timeseries\"\
+    , \"title\": \"Expedientes registrados en 5 minutos\", \"datasource\": {\"type\"\
+    : \"prometheus\", \"uid\": \"prometheus\"}, \"targets\": [{\"refId\": \"A\", \"\
+    expr\": \"sum(increase(sgd_registros_total[5m]))\"}], \"gridPos\": {\"x\": 0,\
+    \ \"y\": 16, \"w\": 12, \"h\": 8}, \"fieldConfig\": {\"defaults\": {\"unit\":\
+    \ \"short\"}, \"overrides\": []}}, {\"id\": 6, \"type\": \"timeseries\", \"title\"\
+    : \"R\xE9plicas disponibles\", \"datasource\": {\"type\": \"prometheus\", \"uid\"\
+    : \"prometheus\"}, \"targets\": [{\"refId\": \"A\", \"expr\": \"kube_deployment_status_replicas_available{namespace=\\\
+    \"sgd-apf3\\\",deployment=\\\"api\\\"}\"}], \"gridPos\": {\"x\": 12, \"y\": 16,\
+    \ \"w\": 12, \"h\": 8}, \"fieldConfig\": {\"defaults\": {\"unit\": \"short\"},\
+    \ \"overrides\": []}}]}"
