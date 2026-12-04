@@ -1,10 +1,13 @@
-<!DOCTYPE html>
-<html>
-  <head>
-      <meta charset="utf-8">
-      <title>APF3</title>
-  </head>
-  <body>
-  <h1>Frontend funcionando</h1>
-  </body>
-</html>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesa de partes · Laboratorio SGD</title><style>body{max-width:42rem;margin:8vh auto;padding:1.5rem;font:1.1rem/1.55 system-ui;color:#142e42}input,button{padding:.65rem;font:inherit}input{width:90%;margin:.5rem 0}button{background:#16485b;color:white;border:0;border-radius:5px}output{display:block;padding:1rem 0;overflow-wrap:anywhere}</style>
+<h1>Mesa de partes</h1><p>Laboratorio del SGD · Use datos ficticios.</p>
+<form id="registro"><label>Asunto del expediente<input id="asunto" required minlength="3" maxlength="160"></label><button>Registrar expediente</button></form>
+<h2>Seguimiento</h2><form id="seguimiento"><label>Código de expediente<input id="codigo" required></label><button>Consultar estado</button></form><output aria-live="polite" id="mensaje"></output>
+<script>
+const el=id=>document.getElementById(id);
+let clave=crypto.randomUUID();
+el('asunto').oninput=()=>{clave=crypto.randomUUID()};
+async function request(url,options){const r=await fetch(url,options); if(!r.ok)throw Error('Solicitud rechazada ('+r.status+').');return r.json()}
+el('registro').onsubmit=async e=>{e.preventDefault();try{const r=await request('/api/expedientes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({solicitud:clave,asunto:el('asunto').value})});el('codigo').value=r.expediente;el('mensaje').textContent='Registro confirmado. Consulte el estado con el código indicado.'}catch(err){el('mensaje').textContent=err.message}};
+el('seguimiento').onsubmit=async e=>{e.preventDefault();try{let r=await request('/api/expedientes/'+encodeURIComponent(el('codigo').value.trim()));el('mensaje').textContent='Estado: '+r.estado+' · Registro: '+new Date(r.creado).toLocaleString('es-PE')}catch(err){el('mensaje').textContent=err.message}};
+</script></html>

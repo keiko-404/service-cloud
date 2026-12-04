@@ -1,0 +1,40 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: letsencrypt-publico
+  namespace: sgd-apf3
+spec:
+  acme:
+    email: "${CORREO}"
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: letsencrypt-cuenta
+    solvers:
+      - http01:
+          ingress:
+            ingressClassName: traefik
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mesa-publica
+  namespace: sgd-apf3
+  annotations:
+    cert-manager.io/issuer: letsencrypt-publico
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: ["${DOMINIO}"]
+      secretName: mesa-publica-tls
+  rules:
+    - host: "${DOMINIO}"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 8080

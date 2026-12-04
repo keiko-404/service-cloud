@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sgd
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?genere una clave local}
+    volumes:
+      - datos:/var/lib/postgresql/data
+      - ./k8s/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U postgres -d sgd"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgresql://postgres:${DB_PASSWORD}@db:5432/sgd
+    depends_on:
+      db: {condition: service_healthy}
+  worker:
+    build: ./worker
+    environment:
+      DATABASE_URL: postgresql://postgres:${DB_PASSWORD}@db:5432/sgd
+      SIMULAR_FALLO: ${SIMULAR_FALLO:-0}
+    depends_on:
+      db: {condition: service_healthy}
+  frontend:
+    build: ./frontend
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on: [api]
+volumes:
+  datos: {}
